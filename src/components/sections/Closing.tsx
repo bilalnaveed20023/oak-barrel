@@ -1,12 +1,15 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { revealLines, revealMasked, useSectionMotion } from "@/lib/reveal";
-import { HOURS_LIST, SITE } from "@/lib/content";
+import { HOURS_LIST, SITE, specialToday } from "@/lib/content";
 import { openReserve } from "@/lib/app";
 
 export default function Closing() {
   const ref = useRef<HTMLElement>(null);
+  // set on the client: the page is prerendered, so "today" isn't known at build time
+  const [special, setSpecial] = useState<string | null>(null);
+  useEffect(() => setSpecial(specialToday()), []);
 
   useSectionMotion(ref, (c, root) => {
     const trig = { trigger: root, start: "top 55%", once: true };
@@ -28,7 +31,7 @@ export default function Closing() {
           Tables, birthdays, bottle service or the whole room — call and we’ll have it ready.
         </p>
         <div className="closing__buttons">
-          <a className="btn btn--lg" href={SITE.tel} onClick={(e) => { e.preventDefault(); openReserve(); }}>
+          <a className="btn btn--lg" href={SITE.reserveTel} onClick={(e) => { e.preventDefault(); openReserve(); }}>
             Book your table
             <span className="btn__arrow" aria-hidden="true">→</span>
           </a>
@@ -39,6 +42,12 @@ export default function Closing() {
       </div>
 
       <dl className="closing__hours">
+        {special && (
+          <div className="closing__row hours-today">
+            <dt className="eyebrow">Today only</dt>
+            <dd>{special}</dd>
+          </div>
+        )}
         {HOURS_LIST.map((h) => (
           <div key={h.days} className="closing__row">
             <dt className="mask"><span className="eyebrow" data-cmeta>{h.days}</span></dt>

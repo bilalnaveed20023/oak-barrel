@@ -1484,6 +1484,11 @@ em {
   margin: 0;
 }
 
+.hours-today,
+.hours-today .eyebrow {
+  color: var(--gold);
+}
+
 /* request card: a framed deco "ticket" */
 .reserve__card {
   position: relative;

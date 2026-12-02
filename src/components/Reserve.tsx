@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { app } from "@/lib/app";
 import { gsap, prefersReduced } from "@/lib/motion";
-import { HOURS, HOURS_LIST, SITE } from "@/lib/content";
+import { HOURS_LIST, SITE, hoursOn, specialToday } from "@/lib/content";
 
 /**
  * Reservation panel. Opens from any "Reserve" button via openReserve().
@@ -61,6 +61,7 @@ export default function Reserve() {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [special, setSpecial] = useState<string | null>(null);
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -73,10 +74,11 @@ export default function Reserve() {
     if (!open) return;
     const { date, hour } = detroitNow();
     setNowHour(hour);
+    setSpecial(specialToday());
     const list: Night[] = Array.from({ length: 14 }, (_, i) => {
       const d = new Date(date);
       d.setDate(d.getDate() + i);
-      return { date: d, open: HOURS[d.getDay()] };
+      return { date: d, open: hoursOn(d) };
     });
     setNights(list);
     setDay((cur) => cur ?? list.findIndex((n, i) => slotsFor(n, i === 0, hour).length > 0));
@@ -183,9 +185,9 @@ export default function Reserve() {
           </span>
 
           <div className="reserve__contact">
-            <a className="reserve__line" href={SITE.tel}>
+            <a className="reserve__line" href={SITE.reserveTel}>
               <span className="eyebrow">Call</span>
-              <span className="reserve__big display">{SITE.phone}</span>
+              <span className="reserve__big display">{SITE.reservePhone}</span>
             </a>
             <div className="reserve__line">
               <span className="eyebrow">Email</span>
@@ -199,6 +201,12 @@ export default function Reserve() {
           </div>
 
           <dl className="reserve__hours">
+            {special && (
+              <div className="hours-today">
+                <dt className="eyebrow">Today only</dt>
+                <dd>{special}</dd>
+              </div>
+            )}
             {HOURS_LIST.map((h) => (
               <div key={h.days}>
                 <dt className="eyebrow">{h.days}</dt>

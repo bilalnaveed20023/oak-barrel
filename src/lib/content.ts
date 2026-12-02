@@ -8,6 +8,9 @@ export const SITE = {
   country: "US",
   phone: "+1 313-456-9909",
   tel: "tel:+13134569909",
+  /** Reservations have their own line. */
+  reservePhone: "+1 313-312-4110",
+  reserveTel: "tel:+13133124110",
   email: "theoakbarrelwyandotte@gmail.com",
   instagram: "https://www.instagram.com/oakbarrelwyandotte/",
   facebook: "https://www.facebook.com/profile.php?id=100066416667255",
@@ -26,6 +29,17 @@ export const HOURS: Record<number, [number, number] | null> = {
   6: [15, 26],
 };
 
+/** One-off changes by Detroit date (YYYY-MM-DD). They apply on that date only; past entries are harmless. */
+export const SPECIAL_HOURS: Record<string, [number, number] | null> = {
+  "2026-12-02": [17, 24],
+};
+
+/** Hours for a calendar date, one-off changes included. */
+export function hoursOn(d: Date) {
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return key in SPECIAL_HOURS ? SPECIAL_HOURS[key] : HOURS[d.getDay()];
+}
+
 export const HOURS_LIST = [
   { days: "Monday — Thursday", time: "3 PM — 12 AM" },
   { days: "Friday — Saturday", time: "3 PM — 2 AM" },
@@ -40,31 +54,42 @@ const fmt = (h: number) => {
   return `${hh % 12 || 12} ${s}`;
 };
 
+/** Today's hours as a line of text, only when they differ from the usual ones. */
+export function specialToday(now = new Date()): string | null {
+  const key = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Detroit", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  if (!(key in SPECIAL_HOURS)) return null;
+  const h = SPECIAL_HOURS[key];
+  return h ? `${fmt(h[0])} — ${h[1] === 24 ? "12 AM" : fmt(h[1])}` : "Closed";
+}
+
 /** Live open/closed line computed in Wyandotte's timezone. */
 export function openStatus(now = new Date()): { open: boolean; text: string } {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Detroit",
-    weekday: "short",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
     hour: "numeric",
     minute: "numeric",
     hour12: false,
   }).formatToParts(now);
-  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.find((p) => p.type === "weekday")!.value);
-  const hour = Number(parts.find((p) => p.type === "hour")!.value) % 24;
-  const minute = Number(parts.find((p) => p.type === "minute")!.value);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)!.value);
+  const on = (offset: number) => new Date(get("year"), get("month") - 1, get("day") + offset);
+  const hour = get("hour") % 24;
+  const minute = get("minute");
   const h = hour + minute / 60;
 
   // still open from last night?
-  const prev = HOURS[(wd + 6) % 7];
+  const prev = hoursOn(on(-1));
   if (prev && prev[1] > 24 && h < prev[1] - 24) return { open: true, text: `Open now — until ${fmt(prev[1])}` };
 
-  const today = HOURS[wd];
+  const today = hoursOn(on(0));
   if (today && h >= today[0] && h < today[1]) return { open: true, text: `Open now — until ${fmt(today[1])}` };
   if (today && h < today[0]) return { open: false, text: `Opens today at ${fmt(today[0])}` };
 
   for (let i = 1; i <= 7; i++) {
-    const d = (wd + i) % 7;
-    const hrs = HOURS[d];
+    const d = on(i).getDay();
+    const hrs = hoursOn(on(i));
     if (hrs) return { open: false, text: `Opens ${i === 1 ? "tomorrow" : DAY[d]} at ${fmt(hrs[0])}` };
   }
   return { open: false, text: "" };

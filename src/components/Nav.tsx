@@ -93,7 +93,7 @@ export default function Nav() {
           ))}
         </nav>
         <div className="nav__cta">
-          <a className="btn btn--sm" href={SITE.tel} onClick={(e) => { e.preventDefault(); openReserve(); }}>
+          <a className="btn btn--sm" href={SITE.reserveTel} onClick={(e) => { e.preventDefault(); openReserve(); }}>
             Reserve
           </a>
           <button
@@ -127,7 +127,7 @@ export default function Nav() {
             <a
               data-menu-line
               className="btn"
-              href={SITE.tel}
+              href={SITE.reserveTel}
               tabIndex={open ? 0 : -1}
               onClick={(e) => {
                 e.preventDefault();

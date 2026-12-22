@@ -47,14 +47,11 @@ function poses(mobile: boolean) {
   const m = mobile;
   return {
     hero: P({ x: m ? 0.08 : 0.3, y: m ? -0.36 : -0.04, s: m ? 0.8 : 1, rx: 0.16, ry: -0.55, rz: 0.04, mood: 0, f: 1, sh: 0.75 }),
-    manifestoIn: P({ x: m ? 0.55 : 0.58, y: m ? 0.12 : 0.06, s: m ? 0.62 : 0.8, rx: 0.04, ry: -0.3, rz: -0.1, mood: 1, f: 0.2 }),
-    manifestoOut: P({ x: m ? 0.52 : 0.54, y: m ? -0.2 : -0.06, s: m ? 0.62 : 0.86, rx: 0.1, ry: -0.05, rz: 0.03, mood: 1.6 }),
-    // stacked layouts only: step off-canvas right while the feature copy scrolls in
-    featuresEntry: P({ x: 1.45, y: -0.52, s: 0.66, rx: 0.12, ry: 0, rz: 0.03, mood: 1.9 }),
-    // The whole pinned section is ONE slow turn in place: only the words change.
-    features: P({ x: m ? 0 : 0.46, y: m ? -0.52 : -0.02, s: m ? 0.7 : 1.02, rx: 0.14, ry: 0.1, rz: -0.03, mood: 2 }),
-    featuresEnd: P({ x: m ? 0 : 0.46, y: m ? -0.52 : -0.02, s: m ? 0.7 : 1.02, rx: 0.14, ry: 0.75, rz: -0.03, mood: 2.4 }),
-    stats: P({ x: m ? 0.42 : 0.7, y: m ? -0.46 : -0.08, s: m ? 0.62 : 0.74, rx: 0.12, ry: -0.15, rz: 0.06, mood: 3, sh: 0.5 }),
+    heroOut: P({ x: m ? 0.22 : 0.32, y: m ? -0.1 : 0.02, s: m ? 0.78 : 0.86, rx: -0.2, ry: 0.9, rz: -0.28, mood: 0.7, f: 0.3 }),
+    manifestoIn: P({ x: m ? 0.3 : 0.34, y: m ? 0.2 : 0.1, s: m ? 0.62 : 0.78, rx: -0.35, ry: 1.9, rz: -0.42, mood: 1, f: 0.2 }),
+    manifestoOut: P({ x: m ? 0.28 : 0.32, y: m ? -0.3 : -0.2, s: m ? 0.6 : 0.8, rx: 0.3, ry: 3.3, rz: 0.52, mood: 1.6 }),
+    // parked in the empty space beside the numbers (y comes from the page, see buildChoreo)
+    stats: P({ x: m ? 0.56 : 0.58, s: m ? 0.6 : 0.8, rx: m ? 0.14 : 0.08, ry: 0.4, rz: m ? 0.2 : Math.PI / 2, mood: 3, sh: 0.5 }),
     closing: P({ x: 0, y: m ? 0.02 : -0.1, s: m ? 0.76 : 0.98, rx: 0.2, ry: -0.62, rz: 0.03, mood: 4, f: 1, sh: 0.85 }),
   };
 }
@@ -64,6 +61,7 @@ export const rig: Pose = P({});
 let tl: gsap.core.Timeline | null = null;
 let hiddenRanges: [number, number][] = [];
 let floatRanges: [number, number][] = [];
+let rideRange: [number, number] = [0, 0];
 
 const docTop = (sel: string) => {
   const el = document.querySelector<HTMLElement>(sel);
@@ -94,23 +92,29 @@ export function buildChoreo() {
   // [scrollPx, pose]
   const keys: [number, Pose][] = [];
   keys.push([0, p.hero]);
+  keys.push([Math.min(vh * 0.55, manifesto * 0.6), p.heroOut]);
   keys.push([manifesto, p.manifestoIn]);
   keys.push([Math.max(manifesto + 1, manifestoEnd - vh), p.manifestoOut]);
 
-  if (mobile) {
-    const exit = feat.start - vh * 0.35;
-    if (exit > manifestoEnd - vh + vh * 0.2) {
-      keys.push([exit - vh * 0.25, p.featuresEntry]);
-      keys.push([exit, p.featuresEntry]);
-    }
-  }
-
-  keys.push([feat.start, p.features]);
-  keys.push([feat.end, p.featuresEnd]);
-  // hold still while the gallery slides over the top
-  keys.push([gal.end, p.featuresEnd]);
-  keys.push([Math.min(stats + vh * 0.35, closing - vh * 0.5), p.stats]);
-  keys.push([Math.min(closing + vh * 0.1, max), p.closing]);
+  // Section 2 has no barrel: it scrolls off the top with section 1, at page speed...
+  const leave = Math.max(vh, feat.start - keys[keys.length - 1][0]);
+  keys.push([feat.start, { ...p.manifestoOut, y: p.manifestoOut.y + (2 * leave) / vh, ry: p.manifestoOut.ry + 0.4, mood: 2 }]);
+  // ...and returns for the numbers, scrolling with the page in the gap beside
+  // them (right of the heading; on phones right of the third number) so it never
+  // slides over the words.
+  const third = docTop("#stats .stat--2") ?? stats;
+  const second = docTop("#stats .stat--1") ?? closing;
+  const dock = mobile ? third + 118 : (stats + second) / 2 + vh * 0.02;
+  const ride = (at: number): Pose => ({ ...p.stats, y: 1 - (2 * (dock - at)) / vh });
+  const dockIn = dock - vh * 1.35;
+  const dockOut = dock + vh * (mobile ? 0.17 : 0.35);
+  keys.push([dockIn, { ...ride(dockIn), ry: -0.3 }]);
+  keys.push([dockOut, { ...ride(dockOut), ry: 1.1 }]);
+  // last shot: a cut while it is off screen, then up from below with the closing section
+  const rest = Math.min(closing + vh * 0.1, max);
+  const rise = Math.max(dockOut + 1, rest - vh * 0.75);
+  keys.push([rise, { ...p.closing, y: -1.6, ry: p.closing.ry - 0.5 }]);
+  keys.push([rest, p.closing]);
   keys.push([max + 1, p.closing]);
 
   // strictly increasing
@@ -119,7 +123,7 @@ export function buildChoreo() {
   }
 
   tl?.kill();
-  tl = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } });
+  tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
   tl.set(rig, { ...keys[0][1] }, 0);
   for (let i = 1; i < keys.length; i++) {
     const [t0, from] = keys[i - 1];
@@ -130,16 +134,12 @@ export function buildChoreo() {
   // park the playhead at the end so the first sample() always renders.
   tl.time(tl.duration(), true);
 
-  // The gallery is an opaque layer above the canvas: while it fully covers
-  // the viewport there is nothing to draw, so the render loop sleeps.
-  hiddenRanges = [[gal.start + 2, gal.end - 2]];
-  // the menu card is opaque too and follows the gallery directly
+  // No barrel from section 2 until the menu card (opaque) starts to leave, so
+  // the render loop sleeps. The small lead lets the damped exit finish off screen.
   const menu = document.querySelector<HTMLElement>("#drink-menu");
-  if (menu) {
-    const r = menu.getBoundingClientRect();
-    const bottom = r.bottom + window.scrollY;
-    hiddenRanges.push([gal.end - 2, bottom - vh - 2]);
-  }
+  const back = Math.min(dockIn, menu ? menu.getBoundingClientRect().bottom + window.scrollY - vh - 2 : gal.end - 2);
+  hiddenRanges = [[feat.start + vh * 0.25, back], [dockOut, rise]];
+  rideRange = [dockIn, dockOut];
   floatRanges = [
     [-Infinity, vh * 0.9],
     [closing - vh * 0.4, Infinity],
@@ -155,6 +155,11 @@ export function sample(scrollY: number) {
 
 export function isHidden(scrollY: number) {
   return hiddenRanges.some(([a, b]) => scrollY > a && scrollY < b);
+}
+
+/** Beside the numbers the barrel scrolls with the page, so it must not trail behind. */
+export function isRiding(scrollY: number) {
+  return scrollY > rideRange[0] && scrollY < rideRange[1];
 }
 
 export function wantsFloat(scrollY: number) {

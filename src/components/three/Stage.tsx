@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { Barrel } from "./Barrel";
 import { blobShadow, softDot } from "./textures";
 import { app, markSceneReady } from "@/lib/app";
-import { buildChoreo, choreoReady, isHidden, rig, sample, wantsFloat, type Pose } from "@/lib/choreo";
+import { buildChoreo, choreoReady, isHidden, isRiding, rig, sample, wantsFloat, type Pose } from "@/lib/choreo";
 import { ScrollTrigger, prefersReduced } from "@/lib/motion";
 
 type Mood = {
@@ -170,13 +170,15 @@ function Scene({ hi, font, reduced }: { hi: boolean; font: string; reduced: bool
     if (motes.current) motes.current.visible = !hidden;
 
     const dt = Math.min(delta, 1 / 15);
-    // λ≈4.5 ≈ lerp 0.07 per 60fps frame: the object trails the scroll, never snaps
-    const lambda = reduced ? 50 : 4.5;
+    // λ≈6 ≈ lerp 0.1 per 60fps frame: the object trails the scroll, never snaps
+    const lambda = reduced ? 50 : 6;
     const c = cur.current;
+    // off screen, or cut from one edge to the other: jump, never fly across the page
+    const cut = hidden || Math.abs(c.y - target.y) > 2;
     let moving = false;
     for (const k of KEYS) {
-      if (first.current) c[k] = target[k];
-      else c[k] = THREE.MathUtils.damp(c[k], target[k], lambda, dt);
+      if (first.current || cut) c[k] = target[k];
+      else c[k] = THREE.MathUtils.damp(c[k], target[k], k === "y" && isRiding(y) ? 30 : lambda, dt);
       if (Math.abs(c[k] - target[k]) > 0.0004) moving = true;
     }
     first.current = false;
@@ -199,7 +201,7 @@ function Scene({ hi, font, reduced }: { hi: boolean; font: string; reduced: bool
 
     g.position.set(c.x * halfW, c.y * halfH + bob, c.z);
     g.scale.setScalar(s);
-    g.rotation.set(c.rx + tilt.current.y * 0.05, c.ry + sway + tilt.current.x * 0.1, c.rz);
+    g.rotation.set(c.rx + tilt.current.y * 0.12, c.ry + sway + tilt.current.x * 0.25, c.rz);
 
     // contact shadow follows position/scale only, never rotation
     const reach = s * (Math.abs(Math.cos(c.rz) * Math.cos(c.rx)) * (H / 2) + Math.abs(Math.sin(c.rz)) * R_MID + Math.abs(Math.sin(c.rx)) * R_MID * 0.6);

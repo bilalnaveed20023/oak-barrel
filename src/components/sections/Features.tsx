@@ -7,8 +7,8 @@ import { FEATURES } from "@/lib/content";
 import { scrollToTarget } from "@/lib/app";
 
 /**
- * Pinned. Four features cycle as the section holds; the barrel (driven by
- * the master choreography) stays put and makes one slow turn throughout.
+ * Pinned. Four features cycle as the section holds. Type only: the barrel
+ * leaves with section 1 and returns for the numbers.
  */
 export default function Features() {
   const ref = useRef<HTMLElement>(null);

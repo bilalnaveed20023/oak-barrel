@@ -8,7 +8,7 @@ import { scrollToTarget } from "@/lib/app";
 
 /**
  * Pinned. Four features cycle as the section holds; the barrel (driven by
- * the master choreography) turns to a new angle for each one.
+ * the master choreography) stays put and makes one slow turn throughout.
  */
 export default function Features() {
   const ref = useRef<HTMLElement>(null);

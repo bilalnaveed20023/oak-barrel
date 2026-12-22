@@ -42,31 +42,20 @@ const P = (p: Partial<Pose>): Pose => ({
   ...p,
 });
 
-const TAU = Math.PI * 2;
-
 /** Moods: 0 warm hero · 1 ember · 2 emerald · 3 ivory daylight · 4 gold beauty */
 function poses(mobile: boolean) {
   const m = mobile;
   return {
     hero: P({ x: m ? 0.08 : 0.3, y: m ? -0.36 : -0.04, s: m ? 0.8 : 1, rx: 0.16, ry: -0.55, rz: 0.04, mood: 0, f: 1, sh: 0.75 }),
-    heroOut: P({ x: m ? 0.35 : 0.42, y: m ? -0.1 : 0.02, s: m ? 0.78 : 0.86, rx: -0.2, ry: 0.9, rz: -0.28, mood: 0.7, f: 0.3 }),
-    manifestoIn: P({ x: m ? 0.55 : 0.58, y: m ? 0.2 : 0.1, s: m ? 0.62 : 0.78, rx: -0.35, ry: 1.9, rz: -0.42, mood: 1, f: 0.2 }),
-    manifestoOut: P({ x: m ? 0.5 : 0.56, y: m ? -0.3 : -0.2, s: m ? 0.6 : 0.8, rx: 0.3, ry: 3.3, rz: 0.52, mood: 1.6 }),
+    manifestoIn: P({ x: m ? 0.55 : 0.58, y: m ? 0.12 : 0.06, s: m ? 0.62 : 0.8, rx: 0.04, ry: -0.3, rz: -0.1, mood: 1, f: 0.2 }),
+    manifestoOut: P({ x: m ? 0.52 : 0.54, y: m ? -0.2 : -0.06, s: m ? 0.62 : 0.86, rx: 0.1, ry: -0.05, rz: 0.03, mood: 1.6 }),
     // stacked layouts only: step off-canvas right while the feature copy scrolls in
-    featuresEntry: P({ x: 1.45, y: -0.55, s: 0.62, rx: 0.2, ry: TAU - 0.4, rz: 0.3, mood: 1.9 }),
-    features: [
-      // 01 cocktails — upright three-quarter, hoops catching the rim light
-      P({ x: m ? 0 : 0.46, y: m ? -0.42 : -0.02, s: m ? 0.7 : 1.02, rx: 0.14, ry: TAU + 0.35, rz: -0.05, mood: 2 }),
-      // 02 distillates — tipped toward camera, the burned head reads
-      P({ x: m ? 0 : 0.48, y: m ? -0.4 : 0.02, s: m ? 0.72 : 1.02, rx: 1.18, ry: TAU + 0.1, rz: 0.12, mood: 2 }),
-      // 03 live nights — laid on its side, rolling
-      P({ x: m ? 0 : 0.44, y: m ? -0.42 : -0.04, s: m ? 0.66 : 0.95, rx: 0.2, ry: TAU + 1.2, rz: Math.PI / 2, mood: 2.4 }),
-      // 04 private — tight crop on hoop + staves, bleeding off the edge
-      P({ x: m ? 0.38 : 0.7, y: m ? -0.6 : 0.12, s: m ? 0.9 : 1.75, rx: -0.28, ry: TAU + 2.2, rz: -0.3, mood: 2.8 }),
-    ],
-    featuresOut: P({ x: m ? 0 : 0.3, y: m ? -0.9 : -0.7, s: m ? 0.6 : 0.8, rx: 0.4, ry: TAU + 3, rz: 0.2, mood: 3 }),
-    stats: P({ x: m ? 0.42 : 0.7, y: m ? -0.46 : -0.08, s: m ? 0.62 : 0.74, rx: 0.08, ry: TAU * 1.5 + 0.4, rz: Math.PI / 2, mood: 3, sh: 0.5 }),
-    closing: P({ x: 0, y: m ? 0.02 : -0.1, s: m ? 0.76 : 0.98, rx: 0.2, ry: TAU * 2 - 0.62, rz: 0.03, mood: 4, f: 1, sh: 0.85 }),
+    featuresEntry: P({ x: 1.45, y: -0.52, s: 0.66, rx: 0.12, ry: 0, rz: 0.03, mood: 1.9 }),
+    // The whole pinned section is ONE slow turn in place: only the words change.
+    features: P({ x: m ? 0 : 0.46, y: m ? -0.52 : -0.02, s: m ? 0.7 : 1.02, rx: 0.14, ry: 0.1, rz: -0.03, mood: 2 }),
+    featuresEnd: P({ x: m ? 0 : 0.46, y: m ? -0.52 : -0.02, s: m ? 0.7 : 1.02, rx: 0.14, ry: 0.75, rz: -0.03, mood: 2.4 }),
+    stats: P({ x: m ? 0.42 : 0.7, y: m ? -0.46 : -0.08, s: m ? 0.62 : 0.74, rx: 0.12, ry: -0.15, rz: 0.06, mood: 3, sh: 0.5 }),
+    closing: P({ x: 0, y: m ? 0.02 : -0.1, s: m ? 0.76 : 0.98, rx: 0.2, ry: -0.62, rz: 0.03, mood: 4, f: 1, sh: 0.85 }),
   };
 }
 
@@ -105,7 +94,6 @@ export function buildChoreo() {
   // [scrollPx, pose]
   const keys: [number, Pose][] = [];
   keys.push([0, p.hero]);
-  keys.push([Math.min(vh * 0.55, manifesto * 0.6), p.heroOut]);
   keys.push([manifesto, p.manifestoIn]);
   keys.push([Math.max(manifesto + 1, manifestoEnd - vh), p.manifestoOut]);
 
@@ -117,15 +105,10 @@ export function buildChoreo() {
     }
   }
 
-  const seg = (feat.end - feat.start) / p.features.length;
-  p.features.forEach((pose, i) => {
-    const a = feat.start + seg * i;
-    // arrive early in the segment, hold, then travel into the next
-    keys.push([i === 0 ? feat.start : a + seg * 0.18, pose]);
-    keys.push([a + seg * 0.72, pose]);
-  });
-  keys.push([gal.start, p.featuresOut]);
-  keys.push([gal.end, p.featuresOut]);
+  keys.push([feat.start, p.features]);
+  keys.push([feat.end, p.featuresEnd]);
+  // hold still while the gallery slides over the top
+  keys.push([gal.end, p.featuresEnd]);
   keys.push([Math.min(stats + vh * 0.35, closing - vh * 0.5), p.stats]);
   keys.push([Math.min(closing + vh * 0.1, max), p.closing]);
   keys.push([max + 1, p.closing]);
@@ -136,7 +119,7 @@ export function buildChoreo() {
   }
 
   tl?.kill();
-  tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+  tl = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } });
   tl.set(rig, { ...keys[0][1] }, 0);
   for (let i = 1; i < keys.length; i++) {
     const [t0, from] = keys[i - 1];

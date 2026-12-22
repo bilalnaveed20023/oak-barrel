@@ -775,14 +775,16 @@ em {
   position: absolute;
   left: var(--gutter);
   top: 50%;
-  transform: translateY(-46%);
+  transform: translateY(-50%);
   width: min(48vw, 820px);
+  /* panels share one cell and centre in it; no transform on .feature, GSAP owns that */
+  display: grid;
+  align-items: center;
 }
 .feature {
-  position: absolute;
-  inset: 0 auto auto 0;
+  grid-area: 1 / 1;
   width: 100%;
-  transform: translateY(-50%);
+  min-width: 0;
 }
 .feature__eyebrow {
   color: var(--gold-2);
@@ -862,9 +864,7 @@ em {
     transform: none;
     width: auto;
     right: var(--gutter);
-  }
-  .feature {
-    transform: none;
+    align-items: start;
   }
   .feature__title {
     font-size: clamp(42px, 12.4vw, 72px);

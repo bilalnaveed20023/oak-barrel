@@ -170,8 +170,8 @@ function Scene({ hi, font, reduced }: { hi: boolean; font: string; reduced: bool
     if (motes.current) motes.current.visible = !hidden;
 
     const dt = Math.min(delta, 1 / 15);
-    // λ≈6 ≈ lerp 0.1 per 60fps frame: the object trails the scroll, never snaps
-    const lambda = reduced ? 50 : 6;
+    // λ≈4.5 ≈ lerp 0.07 per 60fps frame: the object trails the scroll, never snaps
+    const lambda = reduced ? 50 : 4.5;
     const c = cur.current;
     let moving = false;
     for (const k of KEYS) {
@@ -199,7 +199,7 @@ function Scene({ hi, font, reduced }: { hi: boolean; font: string; reduced: bool
 
     g.position.set(c.x * halfW, c.y * halfH + bob, c.z);
     g.scale.setScalar(s);
-    g.rotation.set(c.rx + tilt.current.y * 0.12, c.ry + sway + tilt.current.x * 0.25, c.rz);
+    g.rotation.set(c.rx + tilt.current.y * 0.05, c.ry + sway + tilt.current.x * 0.1, c.rz);
 
     // contact shadow follows position/scale only, never rotation
     const reach = s * (Math.abs(Math.cos(c.rz) * Math.cos(c.rx)) * (H / 2) + Math.abs(Math.sin(c.rz)) * R_MID + Math.abs(Math.sin(c.rx)) * R_MID * 0.6);

@@ -21,12 +21,12 @@ export const SITE = {
 /** 0 = Sunday. [openHour, closeHour] in local (America/Detroit) time; close may pass midnight. */
 export const HOURS: Record<number, [number, number] | null> = {
   0: null,
-  1: [15, 24],
-  2: [15, 24],
-  3: [15, 24],
-  4: [15, 24],
-  5: [15, 26],
-  6: [15, 26],
+  1: null,
+  2: [17, 24],
+  3: [17, 24],
+  4: [17, 24],
+  5: [17, 26],
+  6: [17, 26],
 };
 
 /** One-off changes by Detroit date (YYYY-MM-DD). They apply on that date only; past entries are harmless. */
@@ -41,9 +41,9 @@ export function hoursOn(d: Date) {
 }
 
 export const HOURS_LIST = [
-  { days: "Monday — Thursday", time: "3 PM — 12 AM" },
-  { days: "Friday — Saturday", time: "3 PM — 2 AM" },
-  { days: "Sunday", time: "Closed" },
+  { days: "Tuesday — Thursday", time: "5 PM — 12 AM" },
+  { days: "Friday — Saturday", time: "5 PM — 2 AM" },
+  { days: "Sunday — Monday", time: "Closed" },
 ];
 
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

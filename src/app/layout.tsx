@@ -75,8 +75,8 @@ const jsonLd = {
     addressCountry: "US",
   },
   openingHoursSpecification: [
-    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"], opens: "15:00", closes: "00:00" },
-    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Friday", "Saturday"], opens: "15:00", closes: "02:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Tuesday", "Wednesday", "Thursday"], opens: "17:00", closes: "00:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Friday", "Saturday"], opens: "17:00", closes: "02:00" },
   ],
   sameAs: ["https://www.instagram.com/oakbarrelwyandotte/", "https://www.facebook.com/profile.php?id=100066416667255"],
 };

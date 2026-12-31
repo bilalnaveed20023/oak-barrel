@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { revealLines, revealMasked, useSectionMotion } from "@/lib/reveal";
 import { HOURS_LIST, SITE, specialToday } from "@/lib/content";
-import { openReserve } from "@/lib/app";
 
 export default function Closing() {
   const ref = useRef<HTMLElement>(null);
@@ -20,7 +19,7 @@ export default function Closing() {
 
   return (
     <section ref={ref} id="closing" className="closing" aria-labelledby="closing-title">
-      <span className="mask closing__eyebrow"><span className="eyebrow" data-cl>(05) Reservations & private events</span></span>
+      <span className="mask closing__eyebrow"><span className="eyebrow" data-cl>(05) Large parties & private events</span></span>
       <h2 id="closing-title" className="closing__title display">
         <span className="mask closing__l1"><span data-cl>Gather</span></span>
         <span className="mask closing__l2"><span data-cl><em>the group.</em></span></span>
@@ -28,12 +27,14 @@ export default function Closing() {
 
       <div className="closing__cta">
         <p className="closing__copy" data-ccopy>
-          Tables, birthdays, bottle service or the whole room — call and we’ll have it ready.
+          Party of more than 6? Please reach out by phone or email. Those are the only reservations we take.
         </p>
         <div className="closing__buttons">
-          <a className="btn btn--lg" href={SITE.reserveTel} onClick={(e) => { e.preventDefault(); openReserve(); }}>
-            Book your table
-            <span className="btn__arrow" aria-hidden="true">→</span>
+          <a className="btn btn--lg" href={SITE.reserveTel}>
+            Call {SITE.reservePhone.replace("+1 ", "")}
+          </a>
+          <a className="ulink closing__email" href={`mailto:${SITE.email}?subject=${encodeURIComponent("Party reservation (over 6)")}`}>
+            {SITE.email}
           </a>
           <a className="ulink eyebrow closing__dir" href={SITE.maps} target="_blank" rel="noopener noreferrer">
             Get directions ↗

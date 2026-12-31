@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { app, onReady, openReserve, scrollToTarget } from "@/lib/app";
+import { app, onReady, scrollToTarget } from "@/lib/app";
 import { gsap, prefersReduced } from "@/lib/motion";
 import { SITE } from "@/lib/content";
 
@@ -93,9 +93,6 @@ export default function Nav() {
           ))}
         </nav>
         <div className="nav__cta">
-          <a className="btn btn--sm" href={SITE.reserveTel} onClick={(e) => { e.preventDefault(); openReserve(); }}>
-            Reserve
-          </a>
           <button
             className="nav__menu"
             aria-expanded={open}
@@ -123,21 +120,6 @@ export default function Nav() {
         <div className="menu__foot">
           <span className="mask"><span data-menu-line className="eyebrow">{SITE.street}, {SITE.city}</span></span>
           <span className="mask"><a data-menu-line className="eyebrow" href={SITE.tel} tabIndex={open ? 0 : -1}>{SITE.phone}</a></span>
-          <span className="mask menu__reserve">
-            <a
-              data-menu-line
-              className="btn"
-              href={SITE.reserveTel}
-              tabIndex={open ? 0 : -1}
-              onClick={(e) => {
-                e.preventDefault();
-                setOpen(false);
-                window.setTimeout(openReserve, 350);
-              }}
-            >
-              Reserve a table
-            </a>
-          </span>
         </div>
       </div>
     </>

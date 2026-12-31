@@ -8,7 +8,7 @@ export const SITE = {
   country: "US",
   phone: "+1 313-456-9909",
   tel: "tel:+13134569909",
-  /** Reservations have their own line. */
+  /** Party reservations (over 6 guests, the only ones the bar takes) have their own line. */
   reservePhone: "+1 313-312-4110",
   reserveTel: "tel:+13133124110",
   email: "theoakbarrelwyandotte@gmail.com",
@@ -118,15 +118,15 @@ export const FEATURES = [
     title: ["The room has", "a soundtrack."],
     italic: 1,
     body: "DJ Donnie‑T every Friday, 9 to midnight. Pure Soul — 70s soul, R&B and Motown — every 2nd & 4th Wednesday, 6 to 8.",
-    detail: ["Wednesday", "Thursday", "Friday", "Saturday"],
+    detail: ["Wednesday", "Friday"],
   },
   {
     n: "04",
     eyebrow: "Private events & bottle service",
     title: ["Your night,", "held for you."],
     italic: 1,
-    body: "Private parties, premium bottle service and photo sessions — with a full menu from our sister restaurant, Prime 166.",
-    detail: ["Events", "Bottles", "Dining"],
+    body: "Private parties, premium bottle service and photo sessions. Our sister restaurant, Willie’s, is coming very soon.",
+    detail: ["Events", "Bottles", "Photos"],
   },
 ];
 
@@ -138,42 +138,42 @@ export const GALLERY = [
   { src: "/img/espresso-martini.jpg", w: 1320, h: 1306, caption: "Espresso Martini", note: "Vodka, espresso, coffee liqueur", shape: "tall", pos: "60% 50%" },
 ] as const;
 
-export const STATS = [
-  { value: 166, prefix: "", suffix: "", label: "Oak Street, Wyandotte — our address and our name." },
-  { value: 4, prefix: "", suffix: "", label: "Nights of live music, every week. Wednesday through Saturday." },
-  { value: 2, prefix: "", suffix: " AM", label: "Last call on Fridays & Saturdays." },
-  { value: 7, prefix: "$", suffix: "", label: "Martinis at Girls Dinner — Wednesdays, after 5." },
-];
-
 /** Prefix a /public path with the deploy base path (GitHub Pages serves from /oak-barrel). */
 export const asset = (path: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
 
 
-/** Transcribed from the bar's printed menu (Classic Cocktails + Fall Features). */
-export type MenuItem = { name: string; price: number; desc: string; note?: string; tag?: string };
+/** Transcribed from the bar's printed winter menu (Classic Cocktails + Winter Features). */
+export type MenuItem = { name: string; price: number; desc: string; note?: string };
 
-export const MENU: { classics: MenuItem[]; fall: MenuItem[] } = {
+export const MENU: { classics: MenuItem[]; features: MenuItem[] } = {
   classics: [
-    { name: "Classic Mojito", price: 12, desc: "White rum, fresh lime, simple syrup, fresh mint." },
-    { name: "Old Fashioned", price: 13, desc: "Bourbon, aromatic bitters, sugar, orange twist.", note: "Smoked +$1" },
+    { name: "Paper Plane", price: 14, desc: "Bourbon, Aperol, Amaro Nonino, fresh lemon." },
+    { name: "Old Fashioned", price: 13, desc: "Bourbon, aromatic bitters, sugar, orange twist.", note: "(Smoked +$1)" },
     { name: "Manhattan", price: 13, desc: "Rye whiskey, sweet vermouth, aromatic bitters." },
     { name: "New York Sour", price: 13, desc: "Bourbon, fresh lemon, simple syrup, Cabernet Sauvignon float." },
     { name: "Moscow Mule", price: 10, desc: "Vodka, fresh lime, ginger beer." },
     { name: "Dirty Martini", price: 13, desc: "Gin or vodka, olive brine." },
-    { name: "Espresso Martini", price: 13, desc: "Vodka, espresso, coffee liqueur, vanilla." },
-    { name: "Negroni", price: 12, desc: "Gin, Campari, sweet vermouth, orange twist." },
-    { name: "Bourbon Smash", price: 12, desc: "Bourbon, fresh lemon, strawberry purée, simple syrup." },
-    { name: "Margarita", price: 11, desc: "Tequila, fresh lime, agave, orange liqueur." },
-    { name: "Paloma", price: 11, desc: "Tequila, fresh lime, grapefruit juice, soda water." },
-    { name: "Aperol Spritz", price: 11, desc: "Aperol, prosecco, soda water, orange slice." },
+    { name: "Espresso Martini", price: 14, desc: "Tito’s Handmade Vodka, espresso, coffee liqueur, vanilla.", note: "Make it peppermint!" },
+    { name: "Negroni", price: 13, desc: "Gin, Campari, sweet vermouth, orange twist." },
+    { name: "Vieux Carré", price: 15, desc: "Rye whiskey, cognac, sweet vermouth, Bénédictine, Angostura and Peychaud’s bitters." },
+    { name: "Margarita", price: 13, desc: "Tequila, fresh lime, agave, orange liqueur." },
+    { name: "Paloma", price: 13, desc: "Tequila, fresh lime, grapefruit juice, soda water." },
+    { name: "Aperol Spritz", price: 13, desc: "Aperol, prosecco, soda water, orange slice." },
     { name: "Bee’s Knees", price: 13, desc: "Gin, honey syrup, fresh lemon." },
     { name: "Oak Revolver", price: 14, desc: "Bourbon, espresso, coffee liqueur, orange bitters, orange slice." },
   ],
-  fall: [
-    { name: "The Saturn", price: 14, desc: "Gin, passion fruit, fresh lemon, orgeat, falernum.", tag: "Nitro-infused · On tap" },
-    { name: "Suffering Bastard", price: 14, desc: "Gin, brandy, fresh lime, aromatic bitters, ginger syrup, soda water." },
-    { name: "Cider Paloma", price: 14, desc: "Tequila, apple cider, fresh lime, grapefruit juice, soda water." },
-    { name: "Pumpkin Spiced Espresso Martini", price: 15, desc: "Vodka, espresso, coffee liqueur, pumpkin spice syrup." },
-    { name: "Peach Bourbon Smash", price: 16, desc: "Brown butter-washed house bourbon blend, peach, fresh lemon, mint." },
+  features: [
+    { name: "Ho Ho Punch", price: 14, desc: "Vodka, PAMA pomegranate liqueur, St‑Germain, grenadine, fresh lemon, ginger beer, rosemary and cherry." },
+    { name: "Tick Tock", price: 14, desc: "Tequila, fresh lime, ginger syrup, Angostura bitters, fresh mint." },
+    { name: "Jingle Bird", price: 14, desc: "Jamaican rum, Campari, pineapple juice, fresh lime, simple syrup." },
+    { name: "Santa’s Stache", price: 15, desc: "Chai‑infused vodka, toasted coconut milk, coffee liqueur, simple syrup, Pocky stick." },
+    { name: "For the Elves", price: 14, desc: "Gushers‑infused rum, amaretto, fresh lime, simple syrup." },
+    { name: "Banana Brûlée", price: 14, desc: "Bourbon, banana liqueur, crème de cacao, Baileys Irish Cream, cinnamon." },
   ],
 };
+
+export const STATS = [
+  { value: 166, prefix: "", suffix: "", label: "Oak Street, Wyandotte — our address and our name." },
+  { value: MENU.classics.length + MENU.features.length, prefix: "", suffix: "", label: "Cocktails on the winter menu." },
+  { value: 2, prefix: "", suffix: " AM", label: "Last call on Fridays & Saturdays." },
+];

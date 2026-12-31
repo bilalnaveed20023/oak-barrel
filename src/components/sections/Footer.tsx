@@ -54,8 +54,8 @@ export default function Footer() {
           <FillLink href={SITE.facebook} external>Facebook</FillLink>
         </div>
         <div className="footer__col footer__col--end">
-          <span className="eyebrow footer__label">Kitchen</span>
-          <span className="footer__muted">Full menu by our sister restaurant, Prime 166.</span>
+          <span className="eyebrow footer__label">Sister restaurant</span>
+          <span className="footer__muted">Willie’s. Coming very soon.</span>
         </div>
       </div>
 

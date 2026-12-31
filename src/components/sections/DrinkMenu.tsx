@@ -10,12 +10,11 @@ function Item({ item }: { item: MenuItem }) {
     <li className="bill__item" data-bill-item>
       <div className="bill__row">
         <h3 className="bill__name">{item.name}</h3>
-        {item.tag && <span className="bill__tag">{item.tag}</span>}
         <span className="bill__price">${item.price}</span>
       </div>
       <p className="bill__desc">
         {item.desc}
-        {item.note && <span className="bill__note"> ({item.note})</span>}
+        {item.note && <span className="bill__note"> {item.note}</span>}
       </p>
     </li>
   );
@@ -64,14 +63,14 @@ export default function DrinkMenu() {
         </div>
 
         <div className="bill__fall">
-          <div className="bill__rule bill__rule--fall"><i /><b /><span className="bill__fall-title">Fall Features</span><b /><i /></div>
+          <div className="bill__rule bill__rule--fall"><i /><b /><span className="bill__fall-title">Winter Features</span><b /><i /></div>
           <ul className="bill__list bill__list--fall">
-            {MENU.fall.map((m) => <Item key={m.name} item={m} />)}
+            {MENU.features.map((m) => <Item key={m.name} item={m} />)}
           </ul>
         </div>
 
         <footer className="bill__foot">
-          <a className="ulink" href={asset("/menu/oak-barrel-menu.jpg")} target="_blank" rel="noopener noreferrer">
+          <a className="ulink" href={asset("/menu/oak-barrel-winter-menu.jpg")} target="_blank" rel="noopener noreferrer">
             View the printed menu ↗
           </a>
           <span>Please drink responsibly</span>
